@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* Fonts are loaded in layout.tsx with next/font and exposed as CSS variables. */
+@theme inline {
+  --font-sans: var(--font-figtree);
+  --font-display: var(--font-bricolage);
+}
+
+/* ROAMIO palette: monsoon sky, marigold, lotus and leaf green. */
+@theme {
+  --color-monsoon-950: #0a1d30;
+  --color-monsoon-900: #0f2a43;
+  --color-monsoon-800: #17405f;
+  --color-monsoon-700: #1f5a7a;
+  --color-mist-50: #f4f8f8;
+  --color-mist-100: #e6eff0;
+  --color-mist-200: #cfe0e2;
+  --color-marigold-300: #ffd166;
+  --color-marigold-400: #fbb92f;
+  --color-marigold-500: #f4a300;
+  --color-marigold-600: #d78a00;
+  --color-lotus-600: #c23a66;
+  --color-leaf-600: #2f7d5b;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Keep anchored sections clear of the sticky header. */
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
+/* Two-tone focus ring: visible on dark, light and marigold backgrounds. */
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-monsoon-950);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/* The only decorative motion on the page: the dotted travel route in the hero. */
+.route-march {
+  animation: route-march 2.4s linear infinite;
+}
+
+@keyframes route-march {
+  to {
+    stroke-dashoffset: -34;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .route-march {
+    animation: none;
+  }
+}
