@@ -169,28 +169,41 @@ export default function PlanPage() {
       };
     });
   }
-
   function validate(): boolean {
-    if (step === 0 && !draft.destination.trim()) {
-      alert("Please enter your destination.");
-      return false;
+    if (step === 0) {
+      if (!draft.origin.trim()) {
+        alert("Please enter your starting location.");
+        return false;
+      }
+  
+      if (!draft.destination.trim()) {
+        alert("Please enter your destination.");
+        return false;
+      }
+  
+      if (
+        draft.origin.trim().toLowerCase() ===
+        draft.destination.trim().toLowerCase()
+      ) {
+        alert("Starting location and destination must be different.");
+        return false;
+      }
     }
-
+  
     if (step === 1) {
       if (!draft.departureDate) {
         alert("Please select your departure date.");
         return false;
       }
-
+  
       if (
         draft.scheduleMode === "dates" &&
-        (!draft.returnDate ||
-          draft.returnDate < draft.departureDate)
+        (!draft.returnDate || draft.returnDate < draft.departureDate)
       ) {
         alert("Please select a valid return date.");
         return false;
       }
-
+  
       if (
         draft.scheduleMode === "duration" &&
         (draft.durationDays < 1 || draft.durationDays > 30)
@@ -199,7 +212,7 @@ export default function PlanPage() {
         return false;
       }
     }
-
+  
     return true;
   }
 
