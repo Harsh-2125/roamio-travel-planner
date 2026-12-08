@@ -84,6 +84,8 @@ export default function PlanPage() {
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(initialDraft);
   const [ready, setReady] = useState(false);
+  const [generating, setGenerating] = useState(false);
+const [generationError, setGenerationError] = useState("");
 
   useEffect(() => {
     try {
@@ -227,7 +229,43 @@ export default function PlanPage() {
     setStep((current) => Math.max(current - 1, 0));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
-
+  async function generateItinerary() {
+    setGenerating(true);
+    setGenerationError("");
+  
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(draft),
+      });
+  
+      const data = await response.json();
+  
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.error || "Unable to generate itinerary."
+        );
+      }
+  
+      localStorage.setItem(
+        "roamio-generated-itinerary",
+        JSON.stringify(data.itinerary)
+      );
+  
+      window.location.href = "/itinerary";
+    } catch (error) {
+      setGenerationError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setGenerating(false);
+    }
+  }
   if (!ready) return null;
 
   const fieldClass =
@@ -762,7 +800,11 @@ export default function PlanPage() {
               </p>
             </div>
           )}
-
+{generationError && (
+  <p className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+    {generationError}
+  </p>
+)}
           <div className="mt-8 flex items-center justify-between border-t border-slate-100 pt-6">
             {step === 0 ? (
               <Link
@@ -792,14 +834,11 @@ export default function PlanPage() {
             ) : (
               <button
                 type="button"
-                onClick={() => {
-                  alert(
-                    "Your trip preferences are saved! Itinerary generation will be available in a later phase."
-                  );
-                }}
-                className="rounded-xl bg-emerald-800 px-6 py-3 text-sm font-semibold text-white"
+                onClick={generateItinerary}
+                disabled={generating}
+                className="rounded-xl bg-emerald-800 px-6 py-3 text-sm font-semibold text-white disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                Save trip preferences
+                {generating ? "Generating your itinerary..." : "Generate my itinerary"}
               </button>
             )}
           </div>
